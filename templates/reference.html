@@ -1,0 +1,545 @@
+{% extends "base_app.html" %}
+
+{% block title %}Reference{% endblock %}
+
+{% block extra_head %}
+<style>
+  :root {
+    --primary-blue: #1e3a5f;
+    --secondary-blue: #2d4a6f;
+    --accent-blue: #0052CC;
+    --light-bg: #f8f9fb;
+    --white: #ffffff;
+    --text-dark: #333333;
+    --text-muted: #666666;
+    --border-color: #e6e9ef;
+  }
+
+  .reference-container {
+    padding: 20px 0;
+  }
+
+  .section-header {
+    margin-bottom: 30px;
+  }
+
+  .section-header h2 {
+    color: var(--primary-blue);
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .section-header p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    margin-bottom: 30px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .card-title {
+    background: var(--primary-blue);
+    color: var(--white);
+    padding: 16px 20px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .ref-table th {
+    background: var(--secondary-blue);
+    color: var(--white);
+    padding: 12px 15px;
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .ref-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-dark);
+  }
+
+  .ref-table tr:nth-child(even) {
+    background-color: var(--light-bg);
+  }
+
+  .ref-table tr:hover {
+    background-color: #f0f4f8;
+  }
+
+  .note {
+    padding: 15px 20px;
+    background: #fdfdfd;
+    border-top: 1px solid var(--border-color);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .category-row {
+    background: #e8eef5 !important;
+    font-weight: bold;
+    color: var(--primary-blue);
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .bold-cell {
+    font-weight: 600;
+    color: var(--primary-blue);
+  }
+
+  @media (max-width: 768px) {
+    .ref-table {
+      font-size: 12px;
+    }
+
+    .ref-table th,
+    .ref-table td {
+      padding: 8px 10px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reference-container">
+  <div class="section-header">
+    <h2>Reference Material Standards</h2>
+    <p>
+      Complete reference library including ASHRAE standards, insulation properties, transmission factors,
+      air changes, product properties, and essential HVAC data for professional refrigeration calculations.
+    </p>
+  </div>
+
+  <!-- TABLE 1: Insulation Material Properties -->
+  <div class="card" id="insulation-props">
+    <h3 class="card-title">Table 1: "U" Values of Various Insulations</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Thickness (Inches)</th>
+            <th>R-Value</th>
+            <th>U-Value (Btu/h·ft²·°F)</th>
+            <th>Typical Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.insulation_materials %}
+          <tr>
+            <td class="bold-cell">{{ row.material if row.material else "" }}</td>
+            <td>{{ row.thickness }}</td>
+            <td>{{ row.r_value }}</td>
+            <td>{{ row.u_value }}</td>
+            <td>{{ row.typical_use }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> Performance values for common insulation types. To update engine values, refer to material
+      database.
+    </div>
+  </div>
+
+  <!-- TABLE 2: Transmission Heat Gain Factors -->
+  <div class="card" id="transmission-factors">
+    <h3 class="card-title">Table 2: Transmission Heat Gain Factors (Btu/24Hours/Sq. Ft)</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th rowspan="2">U-Value</th>
+            <th colspan="10" style="text-align: center;">Design Temperature Difference (°F)</th>
+          </tr>
+          <tr>
+            {% for t in ref.transmission_factors.temps %}
+            <th>{{ t }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.transmission_factors.data %}
+          <tr>
+            {% for cell in row %}
+            <td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> For temperature differences > 100°F, multiply the factor for 100°F by the ratio of actual
+      difference to 100°F.
+    </div>
+  </div>
+
+  <!-- TABLE 3: Average Air Changes Per 24 Hours -->
+  <div class="card" id="air-changes">
+    <h3 class="card-title">Table 3: Average Air Changes Per 24 Hours</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th colspan="2" style="text-align: center; border-right: 1px solid rgba(255,255,255,0.1);">Storage Rooms
+              Below 32°F</th>
+            <th colspan="2" style="text-align: center;">Storage Rooms Above 32°F</th>
+          </tr>
+          <tr>
+            <th>Volume (Cu. Ft)</th>
+            <th style="border-right: 1px solid var(--border-color);">Air Changes / 24h</th>
+            <th>Volume (Cu. Ft)</th>
+            <th>Air Changes / 24h</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.air_changes %}
+          <tr>
+            <td class="bold-cell">{{ row[0] }}</td>
+            <td style="border-right: 1px solid var(--border-color);">{{ row[1] }}</td>
+            <td class="bold-cell">{{ row[2] }}</td>
+            <td>{{ row[3] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> Reduce by 50% for anterooms; increase by 2x for heavy usage. Source: ASHRAE Handbook 1989.
+    </div>
+  </div>
+
+  <!-- TABLE 4 (part A): Cooling Air Below 32°F -->
+  <div class="card" id="cooling-air-below">
+    <h3 class="card-title">Table 4: Heat Removed in Cooling Air (Btu/cu. ft.) - Below 32°F</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Room Temp °F</th>
+            {% for h in ref.cooling_air_below_32.headers %}
+            <th colspan="2" style="text-align: center;">{{ h.name }}</th>
+            {% endfor %}
+          </tr>
+          <tr>
+            {% for h in ref.cooling_air_below_32.headers %}
+            {% for s in h.sub %}<th>{{ s }}</th>{% endfor %}
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.cooling_air_below_32.data %}
+          <tr>
+            {% for cell in row %}
+            <td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 4 (part B): Cooling Air Above 32°F -->
+  <div class="card" id="cooling-air-above">
+    <h3 class="card-title">Table 4: Heat Removed in Cooling Air (Btu/cu. ft.) - Above 32°F</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th rowspan="2">Room Temp °F</th>
+            {% for h in ref.cooling_air_above_32.headers %}
+            <th colspan="2" style="text-align: center;">{{ h.name }}</th>
+            {% endfor %}
+          </tr>
+          <tr>
+            {% for h in ref.cooling_air_above_32.headers %}
+            {% for s in h.sub %}<th>{{ s }}</th>{% endfor %}
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.cooling_air_above_32.data %}
+          <tr>
+            {% for cell in row %}
+            <td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 5: Perishable Products -->
+  <div class="card" id="perishable-products">
+    <h3 class="card-title">Table 5: Requirements and Properties of Perishable Products</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th>Storage Temp °F</th>
+            <th>RH %</th>
+            <th>Life</th>
+            <th>Water %</th>
+            <th>Freeze °F</th>
+            <th>Sh (>32F)</th>
+            <th>Sh ( <32F)< /th>
+            <th>Latent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="category-row">
+            <td colspan="9">VEGETABLES</td>
+          </tr>
+          {% for row in ref.perishable_products.vegetables %}
+          <tr>
+            {% for cell in row %}<td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+
+          <tr class="category-row">
+            <td colspan="9">FRUITS & MELONS</td>
+          </tr>
+          {% for row in ref.perishable_products.fruits_melons %}
+          <tr>
+            {% for cell in row %}<td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+
+          <tr class="category-row">
+            <td colspan="9">SEAFOOD (FISH)</td>
+          </tr>
+          {% for row in ref.perishable_products.seafood %}
+          <tr>
+            {% for cell in row %}<td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 6: Specific Heat of Miscellaneous Substances -->
+  <div class="card" id="misc-sp-heat">
+    <h3 class="card-title">Table 6: Specific Heat of Miscellaneous Substances</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Substance</th>
+            <th>Sp. Heat</th>
+            <th>Substance</th>
+            <th>Sp. Heat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.specific_heat_misc %}
+          <tr>
+            {% for cell in row %}
+            <td class="{{ 'bold-cell' if loop.index0 % 2 == 0 else '' }}">{{ cell }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 7: Heat of Respiration -->
+  <div class="card" id="heat-respiration">
+    <h3 class="card-title">Table 7: Heat of Respiration (Btu/Ton/24h)</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Commodity</th>
+            <th>32°F</th>
+            <th>40°F</th>
+            <th>60°F</th>
+            <th>80°F</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.heat_of_respiration %}
+          <tr>
+            {% for cell in row %}<td class="{{ 'bold-cell' if loop.first else '' }}">{{ cell }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <!-- TABLE 8: Electric Motors -->
+  <div class="card" id="motor-heat">
+    <h3 class="card-title">Table 8: Heat Equivalent of Electric Motors (Btu per Hp per Hour)</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Motor Hp</th>
+            <th>Motor in Room, Load Outside</th>
+            <th>Motor Outside, Load in Room</th>
+            <th>Motor and Load in Room</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.motor_heat_equivalent %}
+          <tr>
+            <td class="bold-cell">{{ row.hp }}</td>
+            <td>{{ row.in_room_load_outside }}</td>
+            <td>{{ row.outside_load_in_room }}</td>
+            <td>{{ row.both_in_room }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 9: Heat Equivalent of Occupants -->
+  <div class="card" id="occupants-heat">
+    <h3 class="card-title">Table 9: Heat Equivalent of Occupants (Btu / Person / Hour)</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Cooler / Room Temp</th>
+            {% for t in ref.occupants_heat.temps_f %}
+            <th>{{ t }}°F</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="bold-cell">Heat Equivalent</td>
+            {% for h in ref.occupants_heat.heat_equivalent %}
+            <td>{{ h }}</td>
+            {% endfor %}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> Values are for people working in the refrigerated space. Heat release increases in colder temperatures due to increased metabolic rate.
+    </div>
+  </div>
+
+  <!-- TABLE 10: Usage Heat Load -->
+  <div class="card" id="usage-heat">
+    <h3 class="card-title">Table 10: Usage Heat Load (Btu / 24 hr / cu. ft.)</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Volume (cu. ft.)</th>
+            <th>Typical Load</th>
+            <th>Heavy Load</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.usage_heat_load %}
+          <tr>
+            <td class="bold-cell">{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <strong>Note:</strong> Estimates for door openings and general usage. Use specific calculations for precise loads if available.
+    </div>
+  </div>
+
+  <!-- TABLE 11: Insulation Requirements -->
+  <div class="card" id="insulation-req">
+    <h3 class="card-title">Table 11: Insulation Requirements for Storage Rooms</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Type of Room</th>
+            <th>Storage Temperature (°F)</th>
+            <th>Insulation Thickness (PUF)</th>
+            <th>Insulation Thickness (Polystyrene)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.insulation_requirements %}
+          <tr>
+            <td class="bold-cell">{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+            <td>{{ row[3] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TABLE 12: Heat Rejection Factors for Compressors -->
+  <div class="card" id="compressor-heat">
+    <h3 class="card-title">Table 12: Heat Rejection Factors for Compressors</h3>
+    <div class="table-responsive">
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>Application</th>
+            <th>Evap Temp (°F)</th>
+            <th>Condensing Temp 90°F</th>
+            <th>Condensing Temp 100°F</th>
+            <th>Condensing Temp 110°F</th>
+            <th>Condensing Temp 120°F</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in ref.compressor_heat_rejection %}
+          <tr>
+            <td class="bold-cell">{{ row[0] }}</td>
+            <td>{{ row[1] }}</td>
+            <td>{{ row[2] }}</td>
+            <td>{{ row[3] }}</td>
+            <td>{{ row[4] }}</td>
+            <td>{{ row[5] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

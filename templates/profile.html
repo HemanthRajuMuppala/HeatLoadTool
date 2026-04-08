@@ -1,0 +1,116 @@
+{% extends "base_app.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .profile-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .profile-card h2 {
+    margin: 0 0 12px 0;
+    color: #0b2e66;
+    font-size: 18px;
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef2f7;
+    font-size: 14px;
+  }
+
+  .profile-row:last-child {
+    border-bottom: none;
+  }
+
+  .profile-label {
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .profile-value {
+    color: #0f172a;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  @media (max-width: 900px) {
+    .profile-wrap {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-page-card">
+  <h1 style="margin:0 0 16px 0;color:#0b2e66;">User Account Details</h1>
+
+  <div class="profile-wrap">
+    <section class="profile-card">
+      <h2>Account Information</h2>
+      <div class="profile-row">
+        <span class="profile-label">Full Name</span>
+        <span class="profile-value">{{ user.name or user.username or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">User ID</span>
+        <span class="profile-value">{{ user.employee_id or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Email Address</span>
+        <span class="profile-value">{{ user.email or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Phone Number</span>
+        <span class="profile-value">{{ user.phone_number or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Role</span>
+        <span class="profile-value">{{ user.role or 'User' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Work Location</span>
+        <span class="profile-value">{{ user.branch or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Reports To</span>
+        <span class="profile-value">{{ user.reports_to or '-' }}</span>
+      </div>
+    </section>
+
+    <section class="profile-card">
+      <h2>Session and Activity</h2>
+      <div class="profile-row">
+        <span class="profile-label">Current Login Time</span>
+        <span class="profile-value">{{ login_time or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Account Status</span>
+        <span class="profile-value">{{ user.account_status or 'Active' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Account Created</span>
+        <span class="profile-value">{{ user.created_at or '-' }}</span>
+      </div>
+      <div class="profile-row">
+        <span class="profile-label">Last Login</span>
+        <span class="profile-value">{{ user.last_login or '-' }}</span>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base_app.html" %}
+
+{% block title %}Customer Information{% endblock %}
+
+{% block extra_head %}
+<style>
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .field label {
+    font-size: 14px;
+    color: #0f172a;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    height: 42px;
+    transition: all 0.2s;
+    background-color: #fff;
+    color: #0f172a;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-sizing: border-box;
+  }
+
+  .field input:focus {
+    border-color: #0052CC;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+    outline: none;
+  }
+
+  .inline-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .country {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 0 14px;
+    border-radius: 6px;
+    color: #475569;
+    font-weight: 600;
+    font-size: 14px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #0052CC 0%, #003d99 100%);
+    color: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.4);
+  }
+
+  .alert.error {
+    background: #FEE2E2;
+    border-left: 4px solid #EF4444;
+    color: #991B1B;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 900px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-page-card">
+  <h2
+    style="margin:0 0 24px 0; color:#0b2447; font-size: 28px; font-weight: 700; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px;">
+    Customer Information</h2>
+
+  {% if error %}
+  <div class="alert error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label>Customer Name *</label>
+        <input name="customer_name" type="text" value="{{ data.customerName or data.customer_name or '' }}" required>
+      </div>
+      <div class="field">
+        <label>Company Name</label>
+        <input name="company_name" type="text" value="{{ data.companyName or data.company_name or '' }}">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Contact Number *</label>
+        <div class="inline-row">
+          <span class="country">+91</span>
+          <input name="contact_number" type="text" value="{{ data.contactNumber or data.contact_number or '' }}"
+            maxlength="10" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input name="email_address" type="email" value="{{ data.emailAddress or data.email_address or '' }}">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Project Name</label>
+        <input name="project_name" type="text" value="{{ data.projectName or data.project_name or '' }}">
+      </div>
+      <div class="field">
+        <label>Project Location</label>
+        <input name="project_location" type="text" value="{{ data.projectLocation or data.project_location or '' }}">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">Next: Site Conditions</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

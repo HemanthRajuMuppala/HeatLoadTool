@@ -1,0 +1,516 @@
+/* =====================================================
+   HEAT LOAD CALCULATOR - MAIN STYLESHEET
+   Professional HVAC Design Tool
+   ===================================================== */
+
+/* ===== ROOT & TYPOGRAPHY ===== */
+:root {
+    --primary-color: #0066cc;
+    --secondary-color: #ff6b35;
+    --success-color: #28a745;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --dark-bg: #1a1a1a;
+    --light-bg: #f8f9fa;
+    --border-color: #dee2e6;
+    --text-dark: #333;
+    --text-light: #666;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: var(--text-dark);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+    background: linear-gradient(135deg, #0066cc 0%, #004499 100%);
+    color: white;
+    padding: 2rem 0;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+}
+
+.header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.header .subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+    font-weight: 300;
+}
+
+/* ===== CONTAINER & GRID ===== */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+/* Responsive: Single column on small screens */
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== PANELS ===== */
+.panel {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.4s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.panel h2 {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+    border-bottom: 3px solid var(--primary-color);
+    padding-bottom: 0.75rem;
+}
+
+.input-panel {
+    background: #f5f7ff;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.form-group {
+    margin-bottom: 1.2rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    height: 42px;
+    transition: all 0.2s;
+    background-color: #fff;
+    color: #0f172a;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.form-group textarea {
+    height: auto;
+    min-height: 80px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #0052CC;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+/* ===== FIELDSETS & SECTIONS ===== */
+.form-section {
+    border: 2px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 1.2rem;
+    margin: 1.5rem 0;
+    background: rgba(0, 102, 204, 0.03);
+}
+
+.form-section legend {
+    font-weight: 700;
+    color: var(--primary-color);
+    padding: 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+/* ===== SURFACE LIST ===== */
+.surface-item {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.8rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.5fr;
+    gap: 0.5rem;
+    align-items: end;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.surface-item input {
+    font-size: 0.95rem;
+    padding: 0.5rem;
+}
+
+.surface-item button {
+    padding: 0.5rem;
+    font-size: 0.9rem;
+}
+
+/* ===== BUTTONS ===== */
+.btn-primary, .btn-secondary {
+    padding: 0.85rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), #0052a3);
+    color: white;
+    width: 100%;
+    margin-bottom: 0.5rem;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: var(--light-bg);
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    width: 100%;
+}
+
+.btn-secondary:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-danger {
+    background: var(--danger-color);
+    color: white;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.btn-danger:hover {
+    opacity: 0.9;
+}
+
+.button-group {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+/* ===== RESULTS SECTION ===== */
+.results-summary {
+    animation: slideIn 0.4s ease-out;
+}
+
+.results-summary.hidden {
+    display: none;
+}
+
+.result-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.3s ease;
+}
+
+.result-card:hover {
+    transform: translateY(-4px);
+}
+
+.result-card.total {
+    background: linear-gradient(135deg, var(--secondary-color), #e55100);
+    font-size: 1.2rem;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.result-card.conduction {
+    background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+}
+
+.result-card.ventilation {
+    background: linear-gradient(135deg, #4ecdc4, #44b7a8);
+}
+
+.result-card.internal {
+    background: linear-gradient(135deg, #95e1d3, #7cc9b3);
+    color: #333;
+}
+
+.result-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    font-family: 'Courier New', monospace;
+}
+
+.result-card.internal .result-value {
+    color: #333;
+}
+
+.result-label {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin-bottom: 0.3rem;
+}
+
+.result-note {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.result-percent {
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    opacity: 0.8;
+}
+
+.results-breakdown {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+@media (max-width: 768px) {
+    .results-breakdown {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===== METRICS ===== */
+.metrics {
+    background: var(--light-bg);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin: 1.5rem 0;
+}
+
+.metrics h3 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.metric-row:last-child {
+    border-bottom: none;
+}
+
+.metric-row span {
+    color: var(--text-light);
+}
+
+.metric-row strong {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+/* ===== CHART ===== */
+.chart-container {
+    background: var(--light-bg);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-top: 1.5rem;
+}
+
+.chart-container h3 {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    font-size: 1.1rem;
+}
+
+#heatLoadChart {
+    max-height: 300px;
+}
+
+/* ===== NO RESULTS ===== */
+.no-results {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-light);
+    font-size: 1.1rem;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    text-align: center;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.footer p {
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+/* ===== UTILITY CLASSES ===== */
+.hidden {
+    display: none;
+}
+
+/* ===== PRINT STYLES ===== */
+@media print {
+    body {
+        background: white;
+    }
+    
+    .button-group, .header {
+        display: none;
+    }
+    
+    .panel {
+        box-shadow: none;
+        border: 1px solid var(--border-color);
+        page-break-inside: avoid;
+    }
+}
+
+/* ===== ACCESSIBILITY ===== */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =====================================================
+   DASHBOARD TWEAKS - tighten spacing and visuals
+   Matches the screenshot: narrower sidebar, larger banner,
+   stronger top header, and compact cards.
+   ===================================================== */
+
+/* Top navigation adjustments (overrides inline styles) */
+body > nav {
+    background: linear-gradient(90deg, #093269 0%, #0b4a86 100%);
+    padding: 10px 28px !important;
+    color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+}
+
+body > nav img { height: 34px; }
+
+.app-layout {
+    gap: 20px;
+}
+
+.sidebar {
+    width: 160px; /* tightened per request */
+    padding: 4px 0;
+    height: auto; /* don't reserve large vertical space */
+}
+
+.sidebar .logo { padding: 6px 10px; }
+.nav-list li { padding: 8px 12px; font-size: 18px; }
+.nav-list li a { color: #0b4a86; }
+
+.main-area { padding-top: 0px; }
+
+.banner { margin-bottom: 18px; border-radius: 6px; box-shadow: 0 6px 18px rgba(2,6,23,0.12); overflow: hidden; }
+.banner img { width: 100%; height: 340px; object-fit: cover; display: block; }
+
+.dashboard-header { padding: 20px; border-radius: 8px; }
+.dashboard-header .user-profile h1 { font-size: 28px; }
+
+.card { padding: 18px; }
+.card h2 { font-size: 18px; }
+
+.btn-calculator { padding: 12px 20px; border-radius: 6px; font-size: 15px; }
+
+/* compact stats inside quick-start */
+.card .stat-box { padding: 10px; }
+.card .stat-value { font-size: 18px; }
+
+@media (max-width: 900px) {
+    .banner img { height: 200px; }
+    .sidebar { width: 100%; }
+}

@@ -1,0 +1,402 @@
+{% extends "base_app.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block extra_head %}
+<style>
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .btn-primary {
+    background: #0052CC;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: #0043A6;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  th,
+  td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #E5E7EB;
+  }
+
+  th {
+    background: #F8FAFC;
+    color: #475569;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .status-active {
+    background: #DCFCE7;
+    color: #166534;
+  }
+
+  .status-inactive {
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+
+  .modal-content {
+    background-color: #ffffff;
+    margin: 5% auto;
+    padding: 32px;
+    border: none;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 600px;
+    border-radius: 12px;
+  }
+
+  .modal-content h3 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    font-size: 20px;
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  .close {
+    color: #94a3b8;
+    float: right;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    margin-top: -4px;
+  }
+
+  .close:hover {
+    color: #0f172a;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #1e293b;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 14px;
+    height: 42px;
+    transition: all 0.2s;
+    background-color: #fff;
+    color: #0f172a;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #0052CC;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-row .form-group {
+    margin-bottom: 0;
+  }
+
+  .action-links a {
+    color: #0052CC;
+    text-decoration: none;
+    margin-right: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .action-links a:hover {
+    text-decoration: underline;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reference-container" style="max-width: 1200px; margin: 0 auto; padding-top: 10px;">
+
+  <div class="admin-header"
+    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+    <div class="section-header" style="margin-bottom: 0; flex: 1;">
+      <h2 style="color: var(--primary-blue, #1e3a5f); margin-bottom: 5px; font-size: 28px;">User Management</h2>
+      <p style="color: var(--text-muted, #666); margin: 0;">Manage system users, roles, and branch assignments.</p>
+    </div>
+    <div style="flex-shrink: 0; margin-top: 5px;">
+      <button class="btn-primary" onclick="openModal('createModal')"
+        style="white-space: nowrap; width: auto; display: inline-block;">+ New User</button>
+    </div>
+  </div>
+
+  <div class="card"
+    style="background: white; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; margin-top: 20px;">
+    <div class="table-responsive">
+      <table class="ref-table" style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">User ID</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Name</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Email (Login)</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Role</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Branch</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Status</th>
+            <th style="background: #0b2e66; color: white; padding: 12px 16px; font-weight: 500;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr
+            style="border-bottom: 1px solid #E5E7EB; background: {% if loop.index0 % 2 == 0 %}#f8f9fb{% else %}white{% endif %};">
+            <td style="padding: 12px 16px;">{{ user.employee_id or '--' }}</td>
+            <td style="padding: 12px 16px; font-weight: 600; color: #1e3a5f;">{{ user.name or user.username }}</td>
+            <td style="padding: 12px 16px;">{{ user.email }}</td>
+            <td style="padding: 12px 16px;">{{ user.role }}</td>
+            <td style="padding: 12px 16px;">{{ user.branch or '--' }}</td>
+            <td style="padding: 12px 16px;">
+              <span
+                class="status-badge {% if user.account_status == 'Active' %}status-active{% else %}status-inactive{% endif %}">
+                {{ user.account_status }}
+              </span>
+            </td>
+            <td style="padding: 12px 16px;" class="action-links">
+              <a href="javascript:void(0);"
+                onclick='openEditModal({{ user.id }}, "{{ user.name|default("", true)|escape }}", "{{ user.email|default("", true)|escape }}", "{{ user.phone_number|default("", true)|escape }}", "{{ user.role|escape }}", "{{ user.branch|default("", true)|escape }}", "{{ user.department|default("", true)|escape }}", "{{ user.employee_id|default("", true)|escape }}", "{{ user.account_status|default("Active", true)|escape }}", {{ 'true' if user.id == current_user_id else 'false' }})'>Edit</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Create User Modal -->
+<div id="createModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('createModal')">&times;</span>
+    <h3>Create New User</h3>
+    <form action="{{ url_for('user_create') }}" method="POST" id="createForm">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" name="name" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email Address (Login) *</label>
+          <input type="email" name="email" required pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$">
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="text" name="phone" required pattern="[0-9]{10,15}"
+            title="Please enter a valid numeric phone number">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Initial Password *</label>
+          <input type="password" name="password" required minlength="6">
+        </div>
+        <div class="form-group">
+          <label>Role *</label>
+          <select name="role" required>
+            <option value="User">User</option>
+            <option value="Technician">Technician</option>
+            <option value="Manager">Manager</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Branch / Location *</label>
+          <input type="text" name="branch" required>
+        </div>
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" name="department">
+        </div>
+      </div>
+
+      <div style="margin-top: 32px;">
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">Create
+          Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal('editModal')">&times;</span>
+    <h3>Edit User</h3>
+    <form id="editForm" method="POST">
+      <!-- Same fields as create, without password -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="edit_name" name="name" required>
+        </div>
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" id="edit_employee_id" name="employee_id" readonly
+            style="background: #f8fafc; color: #475569; cursor: not-allowed;">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="edit_email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="text" id="edit_phone" name="phone" required pattern="[0-9]{10,15}">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role *</label>
+          <select id="edit_role" name="role" required>
+            <option value="User">User</option>
+            <option value="Technician">Technician</option>
+            <option value="Manager">Manager</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Branch / Location *</label>
+          <input type="text" id="edit_branch" name="branch" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Department</label>
+          <input type="text" id="edit_department" name="department">
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="edit_account_status" name="account_status">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Remove">Remove</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" style="padding: 12px 24px; font-size: 15px;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openModal(modalId) {
+    document.getElementById(modalId).style.display = "block";
+  }
+
+  function closeModal(modalId) {
+    document.getElementById(modalId).style.display = "none";
+  }
+
+  function openEditModal(id, name, email, phone, role, branch, dept, emp_id, status, isCurrentUser) {
+    document.getElementById('editForm').action = "/users/edit/" + id;
+
+    document.getElementById('edit_name').value = name !== 'None' ? name : '';
+    document.getElementById('edit_email').value = email !== 'None' ? email : '';
+    document.getElementById('edit_phone').value = phone !== 'None' ? phone : '';
+    document.getElementById('edit_role').value = role;
+    document.getElementById('edit_branch').value = branch !== 'None' ? branch : '';
+    document.getElementById('edit_department').value = dept !== 'None' ? dept : '';
+    document.getElementById('edit_employee_id').value = emp_id !== 'None' ? emp_id : '';
+    document.getElementById('edit_account_status').value = status || 'Active';
+    document.getElementById('edit_account_status').disabled = isCurrentUser;
+
+    openModal('editModal');
+  }
+
+  document.getElementById('editForm').addEventListener('submit', function (event) {
+    const statusValue = document.getElementById('edit_account_status').value;
+    if (statusValue === 'Remove' && !confirm('Are you sure you want to remove this user? This will also delete their saved reports.')) {
+      event.preventDefault();
+    }
+  });
+
+  window.onclick = function (event) {
+    if (event.target.classList.contains('modal')) {
+      event.target.style.display = "none";
+    }
+  }
+</script>
+{% endblock %}

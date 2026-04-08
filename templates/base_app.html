@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Heat Load Calculator{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .app-shell-body {
+      background: #f3f6fb;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+
+    .app-top-header {
+      background: linear-gradient(180deg, #0b2e66 0%, #123774 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .app-top-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-brand {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .app-top-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .app-top-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .app-shell {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .app-sidebar {
+      width: 240px;
+      background: #fff;
+      border-right: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow-y: auto;
+      flex-shrink: 0;
+      height: 100%;
+    }
+
+    .app-logo {
+      padding: 14px 18px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+    }
+
+    .app-logo img {
+      max-width: 120px;
+    }
+
+    .app-nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .app-nav-list li {
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .app-nav-list a {
+      display: block;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: #0b4a86;
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+    }
+
+    .app-nav-list a:hover {
+      background: #eef5ff;
+    }
+
+    .app-nav-list a.active {
+      background: #0b4a86;
+      color: #fff;
+    }
+
+    .app-main {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      height: 100%;
+      background: #f3f6fb;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-content-area {
+      flex: 1;
+    }
+
+    .app-page-card {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .app-footer {
+      background-color: transparent;
+      padding: 20px 0;
+      text-align: center;
+      color: #6B7280;
+      font-size: 14px;
+      border-top: 1px solid #E5E7EB;
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell-body {
+        overflow: auto;
+        height: auto;
+      }
+
+      .app-top-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .app-shell {
+        flex-direction: column;
+        overflow: visible;
+        height: auto;
+      }
+
+      .app-sidebar {
+        width: 100%;
+        height: auto;
+        border-right: none;
+      }
+
+      .app-main {
+        padding: 16px;
+        overflow: visible;
+        height: auto;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="app-shell-body">
+  <header class="app-top-header">
+    <div class="app-top-left">
+      <div class="app-brand">Heat Load Calculator</div>
+      <div class="app-subtitle">
+        {% if session.get('username') %}
+          Welcome, {{ session.get('username') }}
+        {% else %}
+          {{ session.get('company') or 'Haier Commercial Refrigeration' }}
+        {% endif %}
+      </div>
+    </div>
+    <div class="app-top-right">
+      <a class="app-top-link" href="{{ url_for('profile') }}">Profile</a>
+      <a class="app-top-link" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <div class="app-logo">
+        <img src="{{ url_for('static', filename='img/Haie-logo.png') }}" alt="Haier">
+      </div>
+      <ul class="app-nav-list">
+        <li><a class="{% if request.endpoint == 'history' %}active{% endif %}"
+            href="{{ url_for('history') }}">History</a></li>
+        <li><a class="{% if request.endpoint == 'customer_information' %}active{% endif %}"
+            href="{{ url_for('customer_information') }}">Customer Information</a></li>
+        <li><a class="{% if request.endpoint == 'site_conditions' %}active{% endif %}"
+            href="{{ url_for('site_conditions') }}">Site Conditions</a></li>
+        <li><a class="{% if request.endpoint == 'heat_load_input' %}active{% endif %}"
+            href="{{ url_for('heat_load_input') }}">Heat Load Input</a></li>
+        <li><a class="{% if request.endpoint == 'calculation' %}active{% endif %}"
+            href="{{ url_for('calculation') }}">Calculation</a></li>
+        <!-- Equipment link removed because equipment selection is not required -->
+        {% if session.get('role') == 'Admin' %}
+        <li><a class="{% if request.endpoint == 'reference' %}active{% endif %}"
+            href="{{ url_for('reference') }}">Reference</a></li>
+        {% endif %}
+        <li><a class="{% if request.endpoint == 'report' %}active{% endif %}" href="{{ url_for('report') }}">Report</a>
+        </li>
+        {% if session.get('role') == 'Admin' %}
+        <li><a class="{% if request.endpoint == 'users_list' %}active{% endif %}" style="color: #b91c1c;"
+            href="{{ url_for('users_list') }}">User Management (Admin)</a></li>
+        {% endif %}
+      </ul>
+    </aside>
+
+    <main class="app-main">
+      <div class="app-content-area">
+        {% block content %}{% endblock %}
+      </div>
+      <footer class="app-footer">
+        <p>&copy; 2026 Haier Commercial Refrigeration. All rights reserved. | Heat Load Calculator v1.0</p>
+      </footer>
+    </main>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

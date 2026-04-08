@@ -1,0 +1,210 @@
+{% extends "base_app.html" %}
+
+{% block title %}Site Conditions{% endblock %}
+
+{% block extra_head %}
+<style>
+  .section-title { font-size: 28px; margin: 0 0 24px 0; color:#0b2447; font-weight: 700; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; }
+  .subheading { font-size: 18px; margin: 24px 0 12px 0; color: #1e3a5f; font-weight: 600; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 20px; }
+  .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 20px; }
+  .label { font-size: 15px; color: #4b5563; font-weight: 600; margin-bottom: 8px; display: block; }
+  .input, select { padding: 14px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 16px; width: 100%; transition: all 0.2s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .input:focus, select:focus { border-color: #0052CC; box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15); outline: none; }
+  .muted-box { background: #eef6ff; padding: 20px; border-radius: 12px; border-left: 4px solid #0052CC; margin-bottom: 24px; }
+  .primary-btn { background: linear-gradient(135deg, #0052CC 0%, #003d99 100%); color: #fff; padding: 14px 28px; border-radius: 8px; border: none; cursor: pointer; font-size: 16px; font-weight: 600; transition: transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3); }
+  .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 82, 204, 0.4); }
+
+  .alert.error {
+    background: #fff1f0;
+    border: 1px solid #f8d7da;
+    color: #842029;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 12px
+  }
+
+  @media (max-width:900px) {
+
+    .form-grid,
+    .form-row-3 {
+      grid-template-columns: 1fr
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-page-card">
+  <h2 class="section-title">Site Conditions</h2>
+
+  {% if error %}
+  <div class="alert error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('site_conditions') }}">
+    <div class="form-grid" style="margin-top:8px;">
+      <div>
+        <label class="label">Room Name</label>
+        <input class="input" type="text" name="room_name" value="{{ data.roomName or data.room_name or '' }}"
+          placeholder="e.g., Cold Storage A">
+      </div>
+      <!-- Room Type removed per request -->
+    </div>
+
+    <h3 class="subheading">Room Dimensions</h3>
+    <style>
+      .dim-group { display: flex; flex-direction: column; gap: 12px; }
+      .dim-input-wrapper { display: flex; align-items: center; gap: 12px; }
+      .dim-unit { font-size: 15px; color: #64748b; font-weight: 600; width: 60px; }
+      .dim-header { font-weight: 700; color: #1e293b; margin-bottom: 8px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+    </style>
+
+    <div class="form-row-3">
+      <!-- LENGTH -->
+      <div class="dim-group">
+        <label class="dim-header">Length</label>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="length_m" name="length_m" step="0.01" min="0"
+            value="{{ data.length_m or '' }}" placeholder="Meters" />
+          <span class="dim-unit">Meters</span>
+        </div>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="length_ft" step="0.01" min="0" placeholder="Feet" />
+          <span class="dim-unit">Feet</span>
+        </div>
+      </div>
+
+      <!-- WIDTH -->
+      <div class="dim-group">
+        <label class="dim-header">Width</label>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="width_m" name="width_m" step="0.01" min="0"
+            value="{{ data.width_m or '' }}" placeholder="Meters" />
+          <span class="dim-unit">Meters</span>
+        </div>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="width_ft" step="0.01" min="0" placeholder="Feet" />
+          <span class="dim-unit">Feet</span>
+        </div>
+      </div>
+
+      <!-- HEIGHT -->
+      <div class="dim-group">
+        <label class="dim-header">Height</label>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="height_m" name="height_m" step="0.01" min="0"
+            value="{{ data.height_m or '' }}" placeholder="Meters" />
+          <span class="dim-unit">Meters</span>
+        </div>
+        <div class="dim-input-wrapper">
+          <input class="input" type="number" id="height_ft" step="0.01" min="0" placeholder="Feet" />
+          <span class="dim-unit">Feet</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const M_TO_FT = 3.28084;
+
+        function setupConversion(mId, ftId) {
+          const mIn = document.getElementById(mId);
+          const ftIn = document.getElementById(ftId);
+
+          function updateFt() {
+            if (mIn.value) {
+              ftIn.value = (parseFloat(mIn.value) * M_TO_FT).toFixed(2);
+            } else {
+              ftIn.value = '';
+            }
+          }
+
+          function updateM() {
+            if (ftIn.value) {
+              mIn.value = (parseFloat(ftIn.value) / M_TO_FT).toFixed(2);
+            } else {
+              mIn.value = '';
+            }
+          }
+
+          mIn.addEventListener('input', updateFt);
+          ftIn.addEventListener('input', updateM);
+
+          // Initial conversion if data exists
+          if (mIn.value) updateFt();
+        }
+
+        setupConversion('length_m', 'length_ft');
+        setupConversion('width_m', 'width_ft');
+        setupConversion('height_m', 'height_ft');
+      });
+    </script>
+
+    <h3 class="subheading">Insulation & Temperature Conditions</h3>
+    <div class="muted-box form-row-3" style="margin-bottom: 24px;">
+      <!-- Insulation Material -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Insulation Material Type *</label>
+        <select class="input" name="insulation_type" required>
+          <option value="" {% if (data.insulationType or data.insulation_type)=='' %}selected{% endif %}>Select Material</option>
+          <option value="puf" {% if (data.insulationType or data.insulation_type)=='puf' %}selected{% endif %}>Polyurethane Foam (PUF)</option>
+          <option value="polystyrene" {% if (data.insulationType or data.insulation_type)=='polystyrene' %}selected{% endif %}>Polystyrene Foam (Styrofoam)</option>
+          <option value="pir" {% if (data.insulationType or data.insulation_type)=='pir' %}selected{% endif %}>PIR (Polyisocyanurate)</option>
+          <option value="glassfiber" {% if (data.insulationType or data.insulation_type)=='glassfiber' %}selected{% endif %}>Glass Fiber Batts</option>
+          <option value="cork" {% if (data.insulationType or data.insulation_type)=='cork' %}selected{% endif %}>Cork Board</option>
+        </select>
+      </div>
+
+      <!-- Insulation Thickness -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Insulation Thickness (mm) *</label>
+        <select class="input" name="insulation_thickness" required>
+          <option value="">Select Thickness</option>
+          <option value="60" {% if (data.insulationThickness or data.insulation_thickness)=='60' %}selected{% endif %}>60 mm</option>
+          <option value="80" {% if (data.insulationThickness or data.insulation_thickness)=='80' %}selected{% endif %}>80 mm</option>
+          <option value="100" {% if (data.insulationThickness or data.insulation_thickness)=='100' %}selected{% endif %}>100 mm</option>
+          <option value="120" {% if (data.insulationThickness or data.insulation_thickness)=='120' %}selected{% endif %}>120 mm</option>
+          <option value="150" {% if (data.insulationThickness or data.insulation_thickness)=='150' %}selected{% endif %}>150 mm</option>
+        </select>
+      </div>
+
+      <!-- Surrounding Temp -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Surrounding Temperature (C) *</label>
+        <input class="input" type="number" name="ambient_temp" step="0.1"
+          value="{{ data.ambientTemp or data.ambient_temp or data.surroundingTemp or data.surrounding_temp or '' }}" required>
+      </div>
+
+      <!-- Storage Temp -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Storage Temperature (C) *</label>
+        <input class="input" type="number" name="target_temp" step="0.1"
+          value="{{ data.targetTemp or data.target_temp or data.storageTemp or data.storage_temp or '' }}" required>
+      </div>
+
+      <!-- Pull-down Temp -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Pull-down Temperature (C)</label>
+        <input class="input" type="number" name="pulldown_temp" step="0.1"
+          value="{{ data.pulldownTemp or data.pulldown_temp or '' }}">
+      </div>
+
+      <!-- Pull-down Time -->
+      <div style="display:flex;flex-direction:column;margin-bottom:0;">
+        <label class="label">Pull-down Time (hours)</label>
+        <input class="input" type="number" name="pulldown_time" min="0" step="0.1"
+          value="{{ data.pulldownTime or data.pulldown_time or '' }}">
+      </div>
+    </div>
+
+    <div style="margin-top:18px;text-align:right">
+      <button type="submit" class="primary-btn">Next: Heat Load Input</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- U/R calculation and lookup moved to backend; frontend display removed -->
+{% endblock %}

@@ -1,0 +1,326 @@
+{% extends "base_app.html" %}
+
+{% block title %}Heat Load Input{% endblock %}
+
+{% block extra_head %}
+<style>
+  .section-title {
+    font-size: 28px;
+    margin: 0 0 24px 0;
+    color: #0b2447;
+    font-weight: 700;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 12px;
+  }
+
+  .subheading {
+    font-size: 18px;
+    margin: 24px 0 16px 0;
+    color: #1e3a5f;
+    font-weight: 600;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+
+  .label {
+    font-size: 14px;
+    color: #0f172a;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .input,
+  select {
+    padding: 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    width: 100%;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+  }
+
+  .input:focus,
+  select:focus {
+    border-color: #0052CC;
+    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+    outline: none;
+  }
+
+  .input[readonly] {
+    background-color: #f8fafc;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .primary-btn {
+    background: linear-gradient(135deg, #0052CC 0%, #003d99 100%);
+    color: #fff;
+    padding: 14px 28px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+    width: 100%;
+    margin-top: 30px;
+  }
+
+  .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 82, 204, 0.4);
+  }
+
+  /* Searchable Dropdown Styles */
+  .search-container {
+    position: relative;
+  }
+
+  .search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: 250px;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    display: none;
+  }
+
+  .search-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
+  }
+
+  .search-item:hover {
+    background: #f8fafc;
+    color: #0052cc;
+  }
+
+  .dropdown-arrow {
+    position: absolute;
+    right: 12px;
+    top: 38px;
+    color: #94a3b8;
+    pointer-events: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-page-card">
+  <h2 class="section-title">Heat Load Input Parameters</h2>
+
+  <form method="post" id="heatLoadForm">
+    <!-- ELECTRICAL & PERSONNEL LOAD -->
+    <h3 class="subheading">Electrical & Personnel Load</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="label">Electrical Load - Lights (W)</label>
+        <input type="number" class="input" name="light_load" value="{{ data.light_load or '' }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="label">Electrical Load - Motors (W)</label>
+        <input type="number" class="input" name="motor_load" value="{{ data.motor_load or '' }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="label">Number of People Occupying</label>
+        <input type="number" class="input" name="num_people" value="{{ data.num_people or '' }}" min="0">
+      </div>
+    </div>
+
+    <!-- removed standalone Product Full Down Hours; will place within product grids -->
+
+    <!-- PRODUCT LOAD -->
+    <h3 class="subheading">Product Load</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="label">Product Category *</label>
+        <select class="input" name="product_category" id="categorySelect" required>
+          <option value="">--Select Category--</option>
+          {% for cat_key in products.keys() %}
+          <option value="{{ cat_key }}" {% if data.product_category==cat_key %}selected{% endif %}>{{
+            cat_key|replace('_', ' ')|title }}</option>
+          {% endfor %}
+          <option value="Others" {% if data.product_category=='Others' %}selected{% endif %}>Others</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="label">Product *</label>
+        <select class="input" name="product_type" id="productSelect" required>
+          <option value="">--Select Product--</option>
+        </select>
+        <input type="text" class="input" id="customProductInput" style="display:none;"
+          placeholder="Enter custom product name"
+          value="{{ data.product_type if data.product_category == 'Others' else '' }}">
+      </div>
+      <div class="form-group">
+        <label class="label">Product Incoming Temperature (°C)</label>
+        <input type="number" class="input" name="incoming_temp" id="incoming_temp" step="0.1" value="{{ data.incoming_temp or '' }}">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="label">Specific Heat Above 32°F (Btu/lb·°F) <span style="color: red;">*</span></label>
+        <input type="number" class="input" name="sh_above" id="shAbove" step="0.01" value="{{ data.sh_above or '' }}" readonly>
+      </div>
+      <div class="form-group">
+        <label class="label">Specific Heat Below 32°F (Btu/lb·°F) <span style="color: red;">*</span></label>
+        <input type="number" class="input" name="sh_below" id="shBelow" step="0.01" value="{{ data.sh_below or '' }}" readonly>
+      </div>
+      <div class="form-group">
+        <label class="label">Product Full Down Hours (hrs)</label>
+        <input type="number" class="input" name="product_fulldown_hours" step="0.1" min="0" value="{{ data.product_fulldown_hours or '' }}">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="label">Product Final Temperature (°C)</label>
+        <input type="number" class="input" name="final_temp" step="0.1" value="{{ data.final_temp or '' }}">
+      </div>
+      
+      <div class="form-group">
+        <label class="label">Total Storage Capacity (Metric Tons) *</label>
+        <input type="number" class="input" name="product_weight" value="{{ data.product_weight or '' }}" min="0" required>
+      </div>
+      <div class="form-group">
+        <label class="label">Turnaround per Day (kg)</label>
+        <input type="number" class="input" name="daily_turnaround" value="{{ data.daily_turnaround or '' }}" min="0" step="0.01">
+      </div>
+    </div>
+
+    <!-- INFILTRATION LOAD -->
+    <h3 class="subheading">Infiltration Load</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="label">No Of Openings per Day</label>
+        <input type="number" class="input" name="openings_per_day" value="{{ data.openings_per_day or '' }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="label">Air Changes per Hour</label>
+        <input type="number" class="input" name="air_changes" step="0.1" value="{{ data.air_changes or '' }}" min="0">
+      </div>
+      <div class="form-group">
+        <label class="label">Room Temp °F</label>
+        <input type="number" class="input" name="room_temp_f" value="{{ data.room_temp_f or '' }}">
+      </div>
+    </div>
+    <div class="form-grid">
+      <!-- Outside Air Temp removed per request -->
+      <div class="form-group">
+        <label class="label">Safety Factor (%)</label>
+        <input type="number" class="input" name="safety_factor" value="{{ data.safety_factor or '' }}" min="0"
+          max="100">
+      </div>
+      <div class="form-group">
+        <label class="label">Compressor RUN TIME (Hrs)</label>
+        <input type="number" class="input" name="compressor_run_time" step="0.1" min="0" value="{{ data.compressor_run_time or '' }}">
+      </div>
+    </div>
+
+    <button type="submit" class="primary-btn">Calculate Heat Load</button>
+  </form>
+</div>
+
+<script id="product-data" type="application/json">{{ products | tojson | safe }}</script>
+<script>
+  const productDatabase = JSON.parse(document.getElementById('product-data').textContent);
+  const savedProduct = "{{ data.product_type or '' }}";
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.getElementById('categorySelect');
+    const productSelect = document.getElementById('productSelect');
+    const customProductInput = document.getElementById('customProductInput');
+    const shAboveInput = document.getElementById('shAbove');
+    const shBelowInput = document.getElementById('shBelow');
+
+    function updateProducts() {
+      const cat = categorySelect.value;
+      productSelect.innerHTML = '<option value="">--Select Product--</option>';
+
+      if (cat === 'Others') {
+        productSelect.style.display = 'none';
+        productSelect.removeAttribute('name');
+        customProductInput.style.display = 'block';
+        customProductInput.setAttribute('name', 'product_type');
+        shAboveInput.value = '0';
+        shBelowInput.value = '0';
+        shAboveInput.readOnly = false;
+        shBelowInput.readOnly = false;
+      } else if (cat && productDatabase[cat]) {
+        shAboveInput.readOnly = true;
+        shBelowInput.readOnly = true;
+        customProductInput.style.display = 'none';
+        customProductInput.removeAttribute('name');
+        productSelect.style.display = 'block';
+        productSelect.setAttribute('name', 'product_type');
+
+        productDatabase[cat].forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item[0];
+          opt.textContent = item[0];
+          if (item[0] === savedProduct) opt.selected = true;
+          productSelect.appendChild(opt);
+        });
+        if (productSelect.value) updateDetails();
+      } else {
+        // Reset view for empty
+        customProductInput.style.display = 'none';
+        customProductInput.removeAttribute('name');
+        productSelect.style.display = 'block';
+        productSelect.setAttribute('name', 'product_type');
+      }
+    }
+
+    function updateDetails() {
+      const cat = categorySelect.value;
+      const prodName = productSelect.value;
+
+      if (cat !== 'Others' && cat && prodName && productDatabase[cat]) {
+        const product = productDatabase[cat].find(p => p[0] === prodName);
+        if (product) {
+          shAboveInput.value = product[6] || '0';
+          shBelowInput.value = product[7] || '0';
+          shAboveInput.readOnly = true;
+          shBelowInput.readOnly = true;
+        }
+      }
+    }
+
+    categorySelect.addEventListener('change', updateProducts);
+    productSelect.addEventListener('change', updateDetails);
+
+    // Initial load
+    if (categorySelect.value) {
+      updateProducts();
+    }
+  });
+</script>
+{% endblock %}

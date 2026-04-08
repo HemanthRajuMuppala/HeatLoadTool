@@ -1,0 +1,274 @@
+{% extends "base_app.html" %}
+
+{% block title %}Heat Load Calculation Results{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .summary-card {
+    background: linear-gradient(135deg, #f5f7fa 0%, #eef2f8 100%);
+    color: #1e3a5f;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #0052cc;
+    transition: transform 0.2s;
+  }
+
+  .summary-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .card-label {
+    font-size: 13px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .card-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0b2e66;
+  }
+
+  .card-unit {
+    font-size: 14px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .details-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 30px;
+    align-items: start;
+  }
+
+  .chart-box {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    text-align: center;
+  }
+
+  .breakdown-box {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+  }
+
+  .breakdown-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0b2e66;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 15px;
+  }
+
+  .row-label {
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .row-value {
+    color: #0052cc;
+    font-weight: 700;
+  }
+
+  .total-row {
+    margin-top: 15px;
+    padding-top: 20px;
+    border-top: 2px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .total-label {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0b2e66;
+  }
+
+  .total-value-final {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0052cc;
+  }
+
+  .action-btn {
+    background: #0052cc;
+    color: white;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 30px;
+    transition: background 0.2s;
+  }
+
+  .action-btn:hover {
+    background: #0747a6;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app-page-card">
+  <h2 class="section-title">Heat Load Calculations</h2>
+
+  <div class="results-grid">
+    <div class="summary-card">
+      <div class="card-label">Total Heat Load</div>
+      <div class="card-value">{{ results.total_kw }}</div>
+      <div class="card-unit">kW</div>
+    </div>
+  </div>
+
+  <div class="details-container">
+    <!-- Distribution Chart -->
+    <div class="chart-box">
+      <h3 style="color:#0b2e66; margin-bottom:20px;">Heat Load Distribution</h3>
+      <div style="max-width: 300px; margin: 0 auto;">
+        <canvas id="loadChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Detailed Breakdown -->
+    <div class="breakdown-box">
+      <h3 class="breakdown-title">Detailed Heat Load Breakdown</h3>
+
+      <div class="breakdown-row">
+        <span class="row-label">Transmission Load</span>
+        <span class="row-value">{{ results.transmission }} kW</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="row-label">Infiltration Load</span>
+        <span class="row-value">{{ results.infiltration }} kW</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="row-label">Infiltration After Safety</span>
+        <span class="row-value">{{ results.infiltration_after_safety }} kW</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="row-label">Product Cooling Load</span>
+        <span class="row-value">{{ results.product }} kW</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="row-label">Internal Electrical Load</span>
+        <span class="row-value">{{ results.internal }} kW</span>
+      </div>
+      <div class="breakdown-row">
+        <span class="row-label">Safety Factor</span>
+        <span class="row-value">{{ results.safety }} kW</span>
+      </div>
+
+      <div class="breakdown-row">
+        <span class="row-label">Compressor Run Time</span>
+        <span class="row-value">{{ results.compressor_run_hours }} hrs</span>
+      </div>
+
+      <div class="total-row">
+        <span class="total-label">TOTAL LOAD</span>
+        <span class="total-value-final">{{ results.total_kw }} kW</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data storage for JavaScript to eliminate IDE false-positives -->
+  <div id="calc-data" style="display: none;" data-transmission="{{ results.transmission | default(0) }}"
+    data-infiltration="{{ results.infiltration | default(0) }}" data-infiltration-after-safety="{{ results.infiltration_after_safety | default(0) }}" data-product="{{ results.product | default(0) }}"
+    data-internal="{{ results.internal | default(0) }}" data-safety="{{ results.safety | default(0) }}">
+  </div>
+
+  <button onclick="window.location.href='/report'" class="action-btn">View Full Report</button>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Read calculation results from HTML data attributes
+    // This allows the script to be 100% valid JavaScript and fixes all IDE errors
+    const dataElement = document.getElementById('calc-data');
+    if (!dataElement) return;
+
+    const calculationData = {
+      transmission: parseFloat(dataElement.dataset.transmission) || 0,
+      infiltration: parseFloat(dataElement.dataset.infiltration) || 0,
+      product: parseFloat(dataElement.dataset.product) || 0,
+      internal: parseFloat(dataElement.dataset.internal) || 0,
+      safety: parseFloat(dataElement.dataset.safety) || 0
+    };
+
+    const ctx = document.getElementById('loadChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Transmission', 'Infiltration', 'Product', 'Internal', 'Safety'],
+        datasets: [{
+          data: [
+            calculationData.transmission,
+            calculationData.infiltration,
+            calculationData.product,
+            calculationData.internal,
+            calculationData.safety
+          ],
+          backgroundColor: [
+            '#1e3a5f', // Transmission
+            '#38bdf8', // Infiltration
+            '#fb7185', // Product
+            '#fbbf24', // Internal
+            '#94a3b8'  // Safety
+          ],
+          borderWidth: 0,
+          hoverOffset: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              usePointStyle: true,
+              padding: 20,
+              font: {
+                family: 'Inter',
+                size: 12,
+                weight: '600'
+              }
+            }
+          }
+        },
+        cutout: '70%'
+      }
+    });
+  });
+</script>
+{% endblock %}

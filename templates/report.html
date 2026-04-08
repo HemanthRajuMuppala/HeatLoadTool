@@ -1,0 +1,638 @@
+{% extends "base_app.html" %}
+
+{% block title %}Heat Load Estimation Report{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  /* Professional Report Styling */
+  :root {
+    --haier-blue: #0052cc;
+    --haier-dark: #0b2e66;
+    --table-border: #cbd5e1;
+    --table-header: #f8fafc;
+  }
+
+  body {
+    background-color: #f1f5f9;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000;
+  }
+
+  /* Force report text to black for print and screen */
+  .report-paper,
+  .report-paper * {
+    color: #000 !important;
+  }
+
+  .report-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 0 10px;
+  }
+
+  .report-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    font-size: 13px;
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  .btn-primary {
+    background: var(--haier-blue);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #0747a6;
+  }
+
+  .btn-success {
+    background: #10b981;
+    color: white;
+  }
+
+  .btn-success:hover {
+    background: #059669;
+  }
+
+  /* Report Paper Styles */
+  .report-paper {
+    background: white;
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 25px 35px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Watermark Effect */
+  .report-paper::before {
+    content: "Haier";
+    position: absolute;
+    top: 50%;
+    left: 45%;
+    transform: translate(-50%, -50%) rotate(-35deg);
+    font-size: 260px;
+    font-family: Arial, sans-serif;
+    font-weight: 900;
+    color: rgba(0, 82, 204, 0.05);
+    /* Lightened watermark */
+    pointer-events: none;
+    z-index: 999;
+    /* Bring above elements */
+    mix-blend-mode: multiply;
+    /* Ensure text underneath is readable */
+  }
+
+  .report-content {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+  }
+
+  /* Header Styling */
+  .report-header {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 2px solid var(--haier-blue);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .logo-container img {
+    max-width: 110px;
+    height: auto;
+    display: block;
+  }
+
+  .header-center {
+    text-align: center;
+  }
+
+  .header-center h1 {
+    font-size: 20px;
+    color: #000;
+    margin: 0;
+    font-weight: 900;
+  }
+
+  .header-center h2 {
+    margin: 6px 0 0 0;
+    font-size: 13px;
+    color: #374151;
+    font-weight: 700;
+  }
+
+  /* Table Grid Layouts */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .section-title {
+    background: var(--table-header);
+    color: #0b2e66;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    padding: 8px;
+    border: 1px solid var(--table-border);
+    border-bottom: none;
+    letter-spacing: 0.5px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--table-border);
+    padding: 8px 12px;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  th {
+    background: var(--table-header);
+    font-weight: 700;
+    color: #374151;
+    width: 40%;
+    font-size: 12.5px;
+    letter-spacing: 0.5px;
+  }
+
+  td {
+    color: #000;
+    font-weight: 600;
+  }
+
+  .basis-table th {
+    width: 20%;
+    background: var(--table-header);
+    color: #64748b;
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.5px;
+  }
+
+  .basis-table td {
+    width: 25%;
+    color: var(--haier-dark);
+    font-weight: 500;
+  }
+
+  .basis-table .unit-col {
+    width: 8%;
+    color: #64748b;
+    font-weight: 600;
+    text-align: left;
+    font-size: 11px;
+    background: white;
+  }
+
+  /* 6-column grid adjustments */
+  .basis-table tr {
+    display: table-row;
+  }
+
+  .basis-table th,
+  .basis-table td {
+    border: 1px solid var(--table-border);
+  }
+
+  /* Summary Highlights */
+  .refrigeration-summary .total-row {
+    background: #f1f5f9;
+    font-weight: 800;
+  }
+
+  .total-q-row {
+    background: #eef2ff !important;
+    font-weight: 900;
+    font-size: 15px;
+  }
+
+  .total-q-row td {
+    padding: 10px 12px;
+  }
+
+  /* Footer / Disclaimer */
+  .disclaimer {
+    margin-top: 15px;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    font-size: 10px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  .footer-links {
+    margin-top: 8px;
+    text-align: right;
+    font-size: 11px;
+  }
+
+  .footer-links a {
+    color: var(--haier-blue);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  /* Print Optimization */
+  @media print {
+    @page {
+      size: A4;
+      margin: 0.5cm;
+    }
+
+    body {
+      background: white;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .report-actions,
+    .navbar,
+    .app-sidebar,
+    header {
+      display: none !important;
+    }
+
+    .report-paper {
+      padding: 0;
+      box-shadow: none;
+      border: none;
+      max-width: none;
+      width: 100%;
+    }
+
+    .main-content {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    .app-container {
+      display: block !important;
+      padding: 0 !important;
+    }
+
+    .page-wrapper {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .report-paper::before {
+      color: rgba(0, 82, 204, 0.06) !important;
+      z-index: -1 !important;
+      /* Send to back for print to guarantee text ink visibility */
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  /* Chart Layout */
+  .chart-section {
+    margin-top: 15px;
+    display: flex;
+    gap: 30px;
+    align-items: center;
+    background: #fafafa;
+    padding: 10px 15px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+  }
+
+  .chart-container {
+    flex: 0 0 140px;
+    height: 140px;
+  }
+
+  .chart-legend {
+    flex: 1;
+  }
+
+  @media (max-width: 760px) {
+    .report-header {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+
+    .logo-container img {
+      margin: 0 auto;
+    }
+
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="report-actions">
+  <div style="display: flex; gap: 10px;">
+    <a href="/customer" class="report-btn btn-secondary">
+      ← Back to Inputs
+    </a>
+    {% if calc_id %}
+    <a href="/edit_report/{{ calc_id }}" class="report-btn btn-secondary">
+      Edit Report
+    </a>
+    {% else %}
+    <a href="/customer" class="report-btn btn-secondary">
+      Edit Inputs
+    </a>
+    {% endif %}
+  </div>
+
+  <div style="display: flex; gap: 10px;">
+    <!-- Save to History Form -->
+    <form action="/save-report" method="POST" style="margin: 0;">
+      <button type="submit" class="report-btn btn-success">
+        Save to History
+      </button>
+    </form>
+
+    <!-- Download PDF -->
+    <button onclick="window.print()" class="report-btn btn-primary">
+      Download PDF Report
+    </button>
+  </div>
+</div>
+
+<div class="report-paper">
+  <div class="report-content">
+    <!-- Header -->
+    <div class="report-header">
+      <div class="logo-container">
+        <img src="{{ url_for('static', filename='img/Haie-logo.png') }}" alt="Haier Logo">
+      </div>
+      <div class="header-center">
+        <h1>Haier India Appliance Pvt Ltd</h1>
+      </div>
+    </div>
+
+    <!-- Project & Customer Details -->
+    <div class="info-grid">
+      <div class="details-box">
+        <div class="section-title">Project Details</div>
+        <table>
+          <tr>
+            <th>Application Reference No.</th>
+            <td>{{ meta.ref_no }}</td>
+          </tr>
+          <tr>
+            <th>Date</th>
+            <td>{{ meta.date }}</td>
+          </tr>
+          <tr>
+            <th>Submitted By</th>
+            <td>{{ meta.submitted_by }}</td>
+          </tr>
+          <tr>
+            <th>Project Location</th>
+            <td>{{ customer.projectLocation or ' ' }}</td>
+          </tr>
+        </table>
+      </div>
+      <div class="details-box">
+        <div class="section-title">Customer Details</div>
+        <table>
+          <tr>
+            <th>Company Name</th>
+            <td>{{ customer.companyName or ' ' }}</td>
+          </tr>
+          <tr>
+            <th>Contact Person</th>
+            <td>{{ customer.customerName or ' ' }}</td>
+          </tr>
+          <tr>
+            <th>Customer Contact Number</th>
+            <td>{{ customer.contactNumber or ' ' }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Basis of Design -->
+    <div class="section-title">Basis Of Design</div>
+    <table class="basis-table">
+      <tr>
+        <th>Room Name</th>
+        <td colspan="2">{{ site.room_name or ' ' }}</td>
+        <th>Room Dimension(L*B*H)</th>
+        <td>{{ site.length_m }} * {{ site.width_m }} * {{ site.height_m }}</td>
+        <td class="unit-col">Meter</td>
+      </tr>
+      <tr>
+        <th>Insulation Type</th>
+        <td colspan="2">{{ site.insulation_type or ' ' }}</td>
+        <th>Insulation Thickness</th>
+        <td>{{ site.insulation_thickness or ' ' }}</td>
+        <td class="unit-col">MM</td>
+      </tr>
+      <tr>
+        <th>Surrounding Temperature</th>
+        <td>{{ site.ambient_temp }}</td>
+        <td class="unit-col">Deg C</td>
+        <th>Room Temperature</th>
+        <td>{{ site.target_temp }}</td>
+        <td class="unit-col">Deg C</td>
+      </tr>
+      <tr>
+        <th>Product</th>
+        <td colspan="2">{{ heat_input.product_type or '' }}</td>
+        <th>Room Storage Capacity</th>
+        <td>{{ (results.room_volume * 0.5) | round(2) }}</td>
+        <td class="unit-col">Metric Ton</td>
+      </tr>
+      <tr>
+        <th>Input Temperature (°C)</th>
+        <td>{{ heat_input.incoming_temp }}</td>
+        <td class="unit-col">°C</td>
+        <th>Product Load per batch</th>
+        <td>{{ heat_input.product_weight }}</td>
+        <td class="unit-col">Kg</td>
+      </tr>
+      <tr>
+        <th>Final Product Temperature (°C)</th>
+        <td>{{ heat_input.final_temp }}</td>
+        <td class="unit-col">°C</td>
+        <th>Pull Down Hours</th>
+        <td>{{ site.pulldown_time or '' }}</td>
+        <td class="unit-col">Hrs</td>
+      </tr>
+      <tr>
+        <th>Product Full Down Hours (hrs)</th>
+        <td colspan="4">{{ heat_input.product_fulldown_hours or '' }}</td>
+        <td class="unit-col">Hrs</td>
+      </tr>
+      <tr>
+        <th>Occupancy</th>
+        <td>{{ heat_input.num_people or '' }}</td>
+        <td class="unit-col">No's</td>
+        <th>People Occupancy Duration Per Day</th>
+        <td>{{ '1.00' if heat_input.num_people else '' }}</td>
+        <td class="unit-col">Hrs</td>
+      </tr>
+      <tr>
+        <th>Lighting Load</th>
+        <td>{{ heat_input.light_load or '' }}</td>
+        <td class="unit-col">W</td>
+        <th>Motor Load</th>
+        <td>{{ heat_input.motor_load or '' }}</td>
+        <td class="unit-col">W</td>
+      </tr>
+      <tr>
+        <th>Turnaround per Day (kg)</th>
+        <td>{{ heat_input.daily_turnaround or '' }}</td>
+        <td class="unit-col">Kg</td>
+        <th>Compressor Run Time</th>
+        <td>{{ results.compressor_run_hours or '' }}</td>
+        <td class="unit-col">Hrs/Day</td>
+      </tr>
+    </table>
+
+    <!-- Refrigeration Load Summary -->
+    <div style="margin-top: 15px;">
+      <div class="section-title">Refrigeration Load Summary</div>
+      <table class="refrigeration-summary">
+        <tr>
+          <th style="width: 40%;">Description</th>
+          <th style="width: 30%; text-align: right;">Value</th>
+          <th style="width: 30%;">Unit</th>
+        </tr>
+        <tr>
+          <td>Transmission Load</td>
+          <td style="text-align: right;">{{ results.transmission }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr>
+          <td>Infiltration Load</td>
+          <td style="text-align: right;">{{ results.infiltration }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr>
+          <td>Infiltration After Safety</td>
+          <td style="text-align: right;">{{ results.infiltration_after_safety }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr>
+          <td>Product Cooling Load</td>
+          <td style="text-align: right;">{{ results.product }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr>
+          <td>Internal Electrical Load</td>
+          <td style="text-align: right;">{{ results.internal }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr>
+          <td>Safety Factor</td>
+          <td style="text-align: right;">{{ results.safety }}</td>
+          <td class="unit-col">kW</td>
+        </tr>
+        <tr class="total-q-row">
+          <td style="font-weight: 900; color: var(--haier-blue);">Total load</td>
+          <td style="text-align: right; font-weight: 900; color: var(--haier-blue);">{{ results.total_kw }}</td>
+          <td class="unit-col" style="font-weight: 900; color: var(--haier-blue);">kW</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Compressor Run Time moved into Basis Of Design table above -->
+
+    <!-- Chart Section -->
+    <div class="chart-section">
+      <div class="chart-container">
+        <canvas id="reportChart" width="140" height="140"></canvas>
+      </div>
+      <div class="chart-legend">
+        <h3 style="margin: 0 0 5px 0; color: var(--haier-dark); font-size: 14px;">Heat Load Distribution</h3>
+        <p style="font-size: 11px; color: #64748b; margin: 0; line-height: 1.4;">
+          Visual representation of the heat load breakdown.
+        </p>
+      </div>
+    </div>
+
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <strong>Disclaimer:-</strong><br>
+      Haier Airconditioning & Refrigeration Limited (Haier) makes no representation or warranty, express or implied,
+      either in fact or by operation of law, statute, or otherwise, and specifically disclaims any and all implied or
+      statutory warranties related to heat load calculated by the software. The customer shall be fully responsible and
+      shall be sole decision maker to decide the capacity of cold room equipment required for its site without any
+      liability on Haier.
+    </div>
+
+    <!-- Footer -->
+
+    
+    <div class="footer-links">
+      <a href="https://www.haier.com" target="_blank">www.haier.com</a>
+    </div>
+  </div>
+</div>
+
+<!-- Data for Chart.js -->
+<div id="chart-data-store" style="display: none;"
+  data-labels='["Transmission", "Infiltration", "Product", "Internal", "Safety"]'
+  data-values='[{{ results.transmission }}, {{ results.infiltration }}, {{ results.product }}, {{ results.internal }}, {{ results.safety }}]'>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const dataElem = document.getElementById('chart-data-store');
+    if (!dataElem) return;
+    const labels = JSON.parse(dataElem.dataset.labels);
+    const values = JSON.parse(dataElem.dataset.values);
+
+    const ctx = document.getElementById('reportChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: values,
+          backgroundColor: ['#0b2e66', '#0052cc', '#3b82f6', '#93c5fd', '#cbd5e1'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { boxWidth: 12, font: { size: 10 } }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}
